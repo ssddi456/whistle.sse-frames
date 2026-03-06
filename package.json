@@ -1,0 +1,1 @@
+{"name": "whistle.sse-frames","version": "0.1.0","description": "Whistle plugin: parse Server-Sent Events (text/event-stream) into frames for Inspectors/Frames view.","main": "index.js","keywords": ["whistle", "whistle-plugin", "sse", "server-sent-events", "frames", "inspect"],"license": "MIT","engines": {"node": ">=8.8"}}
