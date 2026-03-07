@@ -1,0 +1,2 @@
+http://* includeFilter://reqH:accept=/text\/event-stream/i pipe://sse-frames
+https://* includeFilter://reqH:accept=/text\/event-stream/i pipe://sse-frames

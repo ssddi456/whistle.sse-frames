@@ -1,1 +1,41 @@
-{"name": "whistle.sse-frames","version": "0.1.0","description": "Whistle plugin: parse Server-Sent Events (text/event-stream) into frames for Inspectors/Frames view.","main": "index.js","keywords": ["whistle", "whistle-plugin", "sse", "server-sent-events", "frames", "inspect"],"license": "MIT","engines": {"node": ">=8.8"}}
+{
+    "name": "whistle.sse-frames",
+    "version": "0.1.0",
+    "description": "Whistle plugin: parse Server-Sent Events (text/event-stream) into frames for Inspectors/Frames view.",
+    "main": "index.js",
+    "scripts": {
+        "build": "rspack build",
+        "dev": "rspack build --watch",
+        "test:sse-server": "node test/sse-test-server.js"
+    },
+    "keywords": [
+        "whistle",
+        "whistle-plugin",
+        "sse",
+        "server-sent-events",
+        "frames",
+        "inspect"
+    ],
+    "license": "MIT",
+    "whistleConfig": {
+        "inspectorsTab": {
+            "res": {
+                "action": "/public/res-tab.html",
+                "name": "SSE Frames"
+            }
+        }
+    },
+    "engines": {
+        "node": ">=8.8"
+    },
+    "dependencies": {
+        "@types/node": "^25.3.5"
+    },
+    "devDependencies": {
+        "@rspack/cli": "^1.7.7",
+        "@rspack/core": "^1.7.7",
+        "css-loader": "^7.1.4",
+        "html-inline-script-webpack-plugin": "^3.2.1",
+        "style-loader": "^4.0.0"
+    }
+}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <div id="app">
+    <div id="status">请选择抓包数据</div>
+    <div id="frames-container" style="display:none">
+      <div class="toolbar">
+        <span id="count"></span>
+        <button id="refresh-btn" title="刷新">↻</button>
+      </div>
+      <table id="frames-table">
+        <thead>
+          <tr>
+            <th class="col-idx">#</th>
+            <th class="col-type">Event</th>
+            <th class="col-id">ID</th>
+            <th class="col-data">Data</th>
+            <th class="col-time">Time</th>
+          </tr>
+        </thead>
+        <tbody id="frames-body"></tbody>
+      </table>
+    </div>
+    <div id="detail-panel" style="display:none">
+      <div class="detail-header">
+        <button id="detail-close">×</button>
+        <span id="detail-title"></span>
+      </div>
+      <pre id="detail-content"></pre>
+    </div>
+  </div>
+
+
+<script>(()=>{"use strict";var e,t,n,o,r,a,i,s,l,d,c,p,u,f,m={655(e,t,n){n.d(t,{A:()=>s});var o=n(601),r=n.n(o),a=n(314),i=n.n(a)()(r());i.push([e.id,`* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  color: #333;
+  background: #fff;
+}
+
+#app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#status {
+  padding: 20px;
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e0e0e0;
+  flex-shrink: 0;
+}
+
+.toolbar #count {
+  color: #666;
+  font-size: 12px;
+}
+
+.toolbar button {
+  background: none;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #555;
+}
+
+.toolbar button:hover {
+  background: #e8e8e8;
+}
+
+#frames-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#frames-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+#frames-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+#frames-table th {
+  background: #f0f0f0;
+  border-bottom: 1px solid #ddd;
+  padding: 4px 6px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: #555;
+  white-space: nowrap;
+}
+
+.col-idx { width: 40px; }
+.col-type { width: 90px; }
+.col-id { width: 70px; }
+.col-data { min-width: 0; }
+.col-time { width: 75px; }
+
+#frames-table tbody {
+  overflow-y: auto;
+}
+
+#frames-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#frames-table tr:hover td {
+  background: #e8f0fe;
+}
+
+#frames-table tr.selected td {
+  background: #d2e3fc;
+}
+
+.col-idx { color: #999; }
+
+.event-tag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.event-tag.msg { background: #e8f5e9; color: #2e7d32; }
+
+.data-preview {
+  color: #333;
+  font-family: "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+}
+
+.time-col {
+  color: #888;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollable body wrapper */
+.table-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Detail panel */
+#detail-panel {
+  border-top: 1px solid #ddd;
+  max-height: 50%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e0e0e0;
+  flex-shrink: 0;
+}
+
+.detail-header button {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #666;
+  margin-right: 8px;
+  line-height: 1;
+}
+
+.detail-header button:hover { color: #333; }
+
+#detail-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: #555;
+}
+
+#detail-content {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+  font-family: "SF Mono", "Monaco", "Menlo", "Consolas", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #333;
+  background: #fafafa;
+}
+`,""]);let s=i},314(e){e.exports=function(e){var t=[];return t.toString=function(){return this.map(function(t){var n="",o=void 0!==t[5];return t[4]&&(n+="@supports (".concat(t[4],") {")),t[2]&&(n+="@media ".concat(t[2]," {")),o&&(n+="@layer".concat(t[5].length>0?" ".concat(t[5]):""," {")),n+=e(t),o&&(n+="}"),t[2]&&(n+="}"),t[4]&&(n+="}"),n}).join("")},t.i=function(e,n,o,r,a){"string"==typeof e&&(e=[[null,e,void 0]]);var i={};if(o)for(var s=0;s<this.length;s++){var l=this[s][0];null!=l&&(i[l]=!0)}for(var d=0;d<e.length;d++){var c=[].concat(e[d]);o&&i[c[0]]||(void 0!==a&&(void 0===c[5]||(c[1]="@layer".concat(c[5].length>0?" ".concat(c[5]):""," {").concat(c[1],"}")),c[5]=a),n&&(c[2]&&(c[1]="@media ".concat(c[2]," {").concat(c[1],"}")),c[2]=n),r&&(c[4]?(c[1]="@supports (".concat(c[4],") {").concat(c[1],"}"),c[4]=r):c[4]="".concat(r)),t.push(c))}},t}},601(e){e.exports=function(e){return e[1]}},72(e){var t=[];function n(e){for(var n=-1,o=0;o<t.length;o++)if(t[o].identifier===e){n=o;break}return n}function o(e,o){for(var r={},a=[],i=0;i<e.length;i++){var s=e[i],l=o.base?s[0]+o.base:s[0],d=r[l]||0,c="".concat(l," ").concat(d);r[l]=d+1;var p=n(c),u={css:s[1],media:s[2],sourceMap:s[3],supports:s[4],layer:s[5]};if(-1!==p)t[p].references++,t[p].updater(u);else{var f=function(e,t){var n=t.domAPI(t);return n.update(e),function(t){t?(t.css!==e.css||t.media!==e.media||t.sourceMap!==e.sourceMap||t.supports!==e.supports||t.layer!==e.layer)&&n.update(e=t):n.remove()}}(u,o);o.byIndex=i,t.splice(i,0,{identifier:c,updater:f,references:1})}a.push(c)}return a}e.exports=function(e,r){var a=o(e=e||[],r=r||{});return function(e){e=e||[];for(var i=0;i<a.length;i++){var s=n(a[i]);t[s].references--}for(var l=o(e,r),d=0;d<a.length;d++){var c=n(a[d]);0===t[c].references&&(t[c].updater(),t.splice(c,1))}a=l}}},659(e){var t={};e.exports=function(e,n){var o=function(e){if(void 0===t[e]){var n=document.querySelector(e);if(window.HTMLIFrameElement&&n instanceof window.HTMLIFrameElement)try{n=n.contentDocument.head}catch(e){n=null}t[e]=n}return t[e]}(e);if(!o)throw Error("Couldn't find a style target. This probably means that the value for the 'insert' parameter is invalid.");o.appendChild(n)}},540(e){e.exports=function(e){var t=document.createElement("style");return e.setAttributes(t,e.attributes),e.insert(t,e.options),t}},56(e,t,n){e.exports=function(e){var t=n.nc;t&&e.setAttribute("nonce",t)}},825(e){e.exports=function(e){if("u"<typeof document)return{update:function(){},remove:function(){}};var t=e.insertStyleElement(e);return{update:function(n){var o,r,a;o="",n.supports&&(o+="@supports (".concat(n.supports,") {")),n.media&&(o+="@media ".concat(n.media," {")),(r=void 0!==n.layer)&&(o+="@layer".concat(n.layer.length>0?" ".concat(n.layer):""," {")),o+=n.css,r&&(o+="}"),n.media&&(o+="}"),n.supports&&(o+="}"),(a=n.sourceMap)&&"u">typeof btoa&&(o+="\n/*# sourceMappingURL=data:application/json;base64,".concat(btoa(unescape(encodeURIComponent(JSON.stringify(a))))," */")),e.styleTagTransform(o,t,e.options)},remove:function(){var e;null===(e=t).parentNode||e.parentNode.removeChild(e)}}}},113(e){e.exports=function(e,t){if(t.styleSheet)t.styleSheet.cssText=e;else{for(;t.firstChild;)t.removeChild(t.firstChild);t.appendChild(document.createTextNode(e))}}}},g={};function v(e){var t=g[e];if(void 0!==t)return t.exports;var n=g[e]={id:e,exports:{}};return m[e](n,n.exports,v),n.exports}v.n=e=>{var t=e&&e.__esModule?()=>e.default:()=>e;return v.d(t,{a:t}),t},v.d=(e,t)=>{for(var n in t)v.o(t,n)&&!v.o(e,n)&&Object.defineProperty(e,n,{enumerable:!0,get:t[n]})},v.o=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),v.nc=void 0,v.rv=()=>"1.7.7",v.ruid="bundler=rspack@1.7.7",e=v(72),t=v.n(e),n=v(825),o=v.n(n),r=v(659),a=v.n(r),i=v(56),s=v.n(i),l=v(540),d=v.n(l),c=v(113),p=v.n(c),u=v(655),(f={}).styleTagTransform=p(),f.setAttributes=s(),f.insert=a().bind(null,"head"),f.domAPI=o(),f.insertStyleElement=d(),t()(u.A,f),u.A&&u.A.locals&&u.A.locals,function(){var e=window.whistleBridge;if(e){var t=document.getElementById("status"),n=document.getElementById("frames-container"),o=document.getElementById("frames-body"),r=document.getElementById("count"),a=document.getElementById("refresh-btn"),i=document.getElementById("detail-panel"),s=document.getElementById("detail-title"),l=document.getElementById("detail-content"),d=document.getElementById("detail-close"),c=null,p=[],u=null,f=e.createRequest({url:"whistle.sse-frames/cgi-bin/sse-frames",type:"post",mode:"cancel",headers:{"Content-Type":"application/json"}});o.addEventListener("click",function(e){var t=e.target.closest("tr");if(t){var n,o,r=parseInt(t.getAttribute("data-idx")||"",10);isNaN(r)||(u&&u.classList.remove("selected"),t.classList.add("selected"),u=t,(o=p[n=r])&&(s.textContent="#"+(n+1)+"  ["+(o.event||"message")+"]"+(o.id?"  id="+o.id:""),l.textContent=function(e){try{var t=JSON.parse(e);return JSON.stringify(t,null,2)}catch(t){return e}}(o.data||""),i.style.display=""))}}),d.addEventListener("click",g),a.addEventListener("click",v),e.addSessionActiveListener(function(e){if(!e){c=null,t.textContent="请选择抓包数据",t.style.display="",n.style.display="none",g();return}console.log("Session item: ",e),c=e.id,v()}),e.addSessionCompleteListener(function(e){e&&e.id===c&&v()})}function m(e){return String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function g(){i.style.display="none",u&&(u.classList.remove("selected"),u=null)}function v(){c&&(t.textContent="加载中...",t.style.display="",n.style.display="none",f(JSON.stringify({reqId:c}),function(e){e&&e.events?function(e){if(p=e||[],g(),!e||!e.length){t.textContent="暂无 SSE 事件",t.style.display="",n.style.display="none";return}t.style.display="none",n.style.display="",r.textContent="共 "+e.length+" 个事件";for(var a="",i=0;i<e.length;i++){var s=e[i],l=s.event||"message";a+='<tr data-idx="'+i+'"><td class="col-idx">'+(i+1)+'</td><td class="col-type"><span class="'+("message"===l?"event-tag msg":"event-tag")+'">'+m(l)+'</span></td><td class="col-id">'+m(s.id||"")+'</td><td class="col-data"><span class="data-preview">'+m(function(e){if(!e)return"";var t=e.replace(/[\r\n]+/g," ");return t.length>200?t.substring(0,200)+"...":t}(s.data))+'</span></td><td class="col-time"><span class="time-col">'+function(e){if(!e)return"";var t=new Date(e),n=t.getHours(),o=t.getMinutes(),r=t.getSeconds(),a=t.getMilliseconds();return(n<10?"0":"")+n+":"+(o<10?"0":"")+o+":"+(r<10?"0":"")+r+"."+(a<100?a<10?"00":"0":"")+a}(s.time)+"</span></td></tr>"}o.innerHTML=a}(e.events):(t.textContent="暂无 SSE 事件",t.style.display="",n.style.display="none")}))}}()})();</script></body></html>

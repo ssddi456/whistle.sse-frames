@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <div id="app">
+    <div id="status">请选择抓包数据</div>
+    <div id="frames-container" style="display:none">
+      <div class="toolbar">
+        <span id="count"></span>
+        <button id="refresh-btn" title="刷新">&#x21bb;</button>
+      </div>
+      <table id="frames-table">
+        <thead>
+          <tr>
+            <th class="col-idx">#</th>
+            <th class="col-type">Event</th>
+            <th class="col-id">ID</th>
+            <th class="col-data">Data</th>
+            <th class="col-time">Time</th>
+          </tr>
+        </thead>
+        <tbody id="frames-body"></tbody>
+      </table>
+    </div>
+    <div id="detail-panel" style="display:none">
+      <div class="detail-header">
+        <button id="detail-close">&times;</button>
+        <span id="detail-title"></span>
+      </div>
+      <pre id="detail-content"></pre>
+    </div>
+  </div>
+</body>
+</html>

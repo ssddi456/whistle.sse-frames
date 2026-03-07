@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSE Test Page</title>
+  <style>
+    :root {
+      --bg: #f7f9f2;
+      --panel: #ffffff;
+      --text: #132019;
+      --muted: #4d6256;
+      --primary: #1a7f5a;
+      --primary-hover: #16664a;
+      --danger: #a32f2a;
+      --border: #d4dfd8;
+      --shadow: 0 10px 25px rgba(18, 40, 30, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, #e4efe9 0%, transparent 40%),
+        radial-gradient(circle at 90% 100%, #d7ece2 0%, transparent 35%),
+        var(--bg);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      letter-spacing: 0.2px;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #bbb;
+      transition: background 0.2s;
+    }
+
+    .dot.connected {
+      background: var(--primary);
+    }
+
+    .dot.error {
+      background: var(--danger);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: #6b7f73;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    pre {
+      margin: 0;
+      min-height: 300px;
+      max-height: 52vh;
+      overflow: auto;
+      background: #0f2218;
+      color: #d7f4e3;
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #244536;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 24px;
+      }
+
+      .wrap {
+        margin-top: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>SSE 测试页面</h1>
+    <p class="desc">点击按钮连接不同类型的 SSE 接口，观察浏览器解析后的事件数据。</p>
+
+    <section class="card">
+      <div class="status">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">未连接</span>
+      </div>
+      <div class="btn-grid">
+        <button type="button" data-endpoint="/sse">基础流 /sse</button>
+        <button type="button" data-endpoint="/sse/multiline">多行数据 /sse/multiline</button>
+        <button type="button" data-endpoint="/sse/raw">分片流 /sse/raw</button>
+        <button type="button" data-endpoint="/sse/json">JSON 流 /sse/json</button>
+        <button id="btnClose" type="button" class="secondary">关闭连接</button>
+        <button id="btnClear" type="button" class="danger">清空日志</button>
+      </div>
+      <div class="hint">提示: 同一时刻仅保持一个 EventSource 连接，切换按钮会自动断开旧连接。</div>
+    </section>
+
+    <section class="card">
+      <pre id="log"></pre>
+    </section>
+  </main>
+
+  <script>
+    (function() {
+      var source = null;
+      var statusDot = document.getElementById('statusDot');
+      var statusText = document.getElementById('statusText');
+      var logEl = document.getElementById('log');
+      var closeBtn = document.getElementById('btnClose');
+      var clearBtn = document.getElementById('btnClear');
+      var endpointButtons = document.querySelectorAll('button[data-endpoint]');
+
+      function now() {
+        return new Date().toLocaleTimeString();
+      }
+
+      function appendLog(text) {
+        logEl.textContent += '[' + now() + '] ' + text + '\n';
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function setStatus(text, kind) {
+        statusText.textContent = text;
+        statusDot.classList.remove('connected', 'error');
+        if (kind) {
+          statusDot.classList.add(kind);
+        }
+      }
+
+      function closeSource() {
+        if (source) {
+          source.close();
+          source = null;
+          appendLog('连接已关闭');
+        }
+        setStatus('未连接', null);
+      }
+
+      function connect(endpoint) {
+        closeSource();
+        setStatus('连接中: ' + endpoint, null);
+
+        source = new EventSource(endpoint);
+
+        source.onopen = function() {
+          setStatus('已连接: ' + endpoint, 'connected');
+          appendLog('onopen -> ' + endpoint);
+        };
+
+        source.onmessage = function(evt) {
+          appendLog('onmessage id=' + (evt.lastEventId || '-') + ' data=' + evt.data);
+          // For JSON endpoint, print parsed payload when valid JSON.
+          if (endpoint === '/sse/json') {
+            try {
+              var payload = JSON.parse(evt.data);
+              appendLog('json payload -> ' + JSON.stringify(payload));
+            } catch (e) {
+              appendLog('json parse error -> ' + e.message);
+            }
+          }
+        };
+
+        // Register known custom event types from test server.
+        var eventNames = ['hello', 'tick', 'done', 'multiline', 'meta', 'raw', 'connected', 'update'];
+        for (var i = 0; i < eventNames.length; i++) {
+          (function(name) {
+            source.addEventListener(name, function(evt) {
+              appendLog('event<' + name + '> id=' + (evt.lastEventId || '-') + ' data=' + evt.data);
+            });
+          })(eventNames[i]);
+        }
+
+        source.onerror = function() {
+          // Browser EventSource reports both reconnect attempts and final close through onerror.
+          setStatus('连接异常或已结束: ' + endpoint, 'error');
+          appendLog('onerror -> ' + endpoint);
+        };
+      }
+
+      for (var i = 0; i < endpointButtons.length; i++) {
+        endpointButtons[i].addEventListener('click', function(e) {
+          var endpoint = e.currentTarget.getAttribute('data-endpoint');
+          connect(endpoint);
+        });
+      }
+
+      closeBtn.addEventListener('click', closeSource);
+      clearBtn.addEventListener('click', function() {
+        logEl.textContent = '';
+      });
+
+      appendLog('页面已就绪，可选择 SSE 接口进行连接测试');
+    })();
+  </script>
+</body>
+</html>
